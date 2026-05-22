@@ -1,74 +1,44 @@
 package com.example.taskvmg2.ui.viewmodel
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import com.example.taskvmg2.ui.repository.TaskRepository
+import com.example.taskvmg2.ui.model.Priority
 import com.example.taskvmg2.ui.model.Task
+import com.example.taskvmg2.ui.model.TaskStatus
+import com.example.taskvmg2.ui.repository.TaskRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class TaskViewModel : ViewModel() {
     private val repository = TaskRepository()
 
-    var tasks by mutableStateOf(listOf<Task>())
-        private set
-
-    var id by mutableStateOf("")
-        private set
-    var title by mutableStateOf("")
-        private set
-    var completed by mutableStateOf(false)
-        private set
-
+    // Encapsulamiento del estado (Mutable privado, Inmutable público)
+    private val _tasksState = MutableStateFlow<List<Task>>(emptyList())
+    val tasksState: StateFlow<List<Task>> = _tasksState.asStateFlow()
 
     init {
-        loadTask()
+        updateTaskList()
     }
 
-    fun onIdChange(newId: String) {
-        this.id = newId
-    }
-    fun onTitleChange(newTitle: String) {
-        this.title = newTitle
-    }
-    fun onCompletedChange(newCompleted: Boolean) {
-        this.completed = newCompleted
+    private fun updateTaskList() {
+        _tasksState.value = repository.getTasks()
     }
 
-    private fun loadTask() {
-        tasks = repository.getTasks()
+    fun addTask(title: String, description: String, priority: Priority) {
+        if (title.isBlank()) return
+        val newTask = Task(title = title, description = description, priority = priority)
+        repository.addTask(newTask)
+        updateTaskList()
     }
-    fun loadTask(taskId: Int?) {
-        if (taskId == null) {
-            clearForm()
-            return
-        } else {
-            val task = repository.getTaskId(taskId)
-            task?.let {
-                id = it.id.toString()
-                title = it.title
-                completed = it.completed
-            }
-        }
+
+    fun toggleTaskStatus(task: Task) {
+        val newStatus = if (task.status == TaskStatus.PENDING) TaskStatus.COMPLETED else TaskStatus.PENDING
+        repository.updateTask(task.copy(status = newStatus))
+        updateTaskList()
     }
-    fun addTask(task: Task) {
-        repository.addTask(task)
-        loadTask()
-    }
-    fun removeTask(task: Task) {
-        repository.removeTask(task)
-        loadTask()
-    }
-    fun toggleTask(task: Task) {
-        repository.toggleTask(task)
-        loadTask()
-    }
-    fun getTaskId(id: Int): Task? {
-        return repository.getTaskId(id)
-    }
-    fun clearForm(){
-        id=""
-        title=""
-        completed=false
+
+    fun deleteTask(taskId: String) {
+        repository.deleteTask(taskId)
+        updateTaskList()
     }
 }

@@ -1,29 +1,33 @@
 package com.example.taskvmg2.ui.repository
 
+import com.example.taskvmg2.ui.model.Priority
 import com.example.taskvmg2.ui.model.Task
+import com.example.taskvmg2.ui.model.TaskStatus
 
 class TaskRepository {
-    private val tasks = mutableListOf<Task>(
-           Task(1, "Task 1", false),
-           Task(2, "Task 2", true),
-           Task(3, "Task 3", false),
-           Task(4, "Task 4", true),
-           Task(5, "Task 5", false)
-    )
+    // Lista en memoria simulando una base de datos
+    private val tasks = mutableListOf<Task>()
 
-    fun getTasks(): List<Task>  = tasks
+    init {
+        // Tareas de ejemplo iniciales para que la app no aparezca vacía
+        tasks.add(Task(title = "Estudiar para POO 2", description = "Repasar patrones de diseño", priority = Priority.HIGH))
+        tasks.add(Task(title = "Proyecto de Android", description = "Terminar interfaces en Compose", priority = Priority.MEDIUM))
+    }
 
-    fun addTask(task: Task) = tasks.add(task)
+    fun getTasks(): List<Task> = tasks.toList()
 
-    fun getTaskId(id: Int): Task? = tasks.find { it.id == id }
+    fun addTask(task: Task) {
+        tasks.add(task)
+    }
 
-    fun removeTask(task: Task) = tasks.remove(task)
-
-    fun toggleTask(task: Task) {
-        val index = tasks.indexOf(task)
+    fun updateTask(updatedTask: Task) {
+        val index = tasks.indexOfFirst { it.id == updatedTask.id }
         if (index != -1) {
-            tasks[index] = task.copy(completed = !task.completed)
+            tasks[index] = updatedTask
         }
     }
 
+    fun deleteTask(taskId: String) {
+        tasks.removeAll { it.id == taskId }
+    }
 }

@@ -1,158 +1,82 @@
 package com.example.taskvmg2.ui.screen
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Tag
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController
-import com.example.taskvmg2.ui.model.Task
+import com.example.taskvmg2.ui.model.Priority
 import com.example.taskvmg2.ui.viewmodel.TaskViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TaskDetailScreen(
-    navController: NavController,
-    taskId: Int?,
-    viewModel: TaskViewModel = viewModel()
-) {
-    LaunchedEffect(taskId) {
-        viewModel.loadTask(taskId)
-    }
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.Top
-    ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            elevation = CardDefaults.cardElevation(
-                defaultElevation = 8.dp
-            )
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp)
-            ) {
-                Text(
-                    text = "Información de la Tarea",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(
-                    modifier = Modifier.height(20.dp)
-                )
-                OutlinedTextField(
-                    value = viewModel.id,
-                    onValueChange = {
-                        viewModel.onIdChange(it)
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = {
-                        Text("ID")
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Tag,
-                            contentDescription = null
-                        )
-                    },
-                    singleLine = true
-                )
-                Spacer(
-                    modifier = Modifier.height(16.dp)
-                )
-                OutlinedTextField(
-                    value = viewModel.title,
-                    onValueChange = {
-                        viewModel.onTitleChange(it)
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = {
-                        Text("Título")
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Edit,
-                            contentDescription = null
-                        )
-                    }
-                )
-                Spacer(
-                    modifier = Modifier.height(20.dp)
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement =
-                        Arrangement.spacedBy(12.dp)
-                ) {
-                    OutlinedButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            navController.popBackStack()
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = null
-                        )
+fun TaskDetailScreen(viewModel: TaskViewModel, onNavigateBack: () -> Unit) {
+    var title by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf("") }
+    var selectedPriority by remember { mutableStateOf(Priority.MEDIUM) }
 
-                        Spacer(
-                            modifier = Modifier.width(8.dp)
-                        )
-
-                        Text("Cancelar")
-                    }
-                    Button(
-                       modifier = Modifier.weight(1f),
-                       onClick = {
-                            viewModel.addTask(
-                                Task(
-                                    id = viewModel.id.toInt(),
-                                    title = viewModel.title,
-                                    completed = viewModel.completed
-                                )
-                            )
-                            navController.popBackStack()
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Save,
-                            contentDescription = null
-                        )
-                        Spacer(
-                            modifier = Modifier.width(8.dp)
-                        )
-                        Text("Guardar")
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Nueva Tarea") },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Atrás")
                     }
                 }
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier.fillMaxSize().padding(paddingValues).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            OutlinedTextField(
+                value = title,
+                onValueChange = { title = it },
+                label = { Text("Título de la tarea") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = description,
+                onValueChange = { description = it },
+                label = { Text("Descripción") },
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 3
+            )
+
+            Text("Prioridad:", style = MaterialTheme.typography.titleMedium)
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                Priority.values().forEach { priority ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(
+                            selected = (selectedPriority == priority),
+                            onClick = { selectedPriority = priority }
+                        )
+                        Text(priority.name)
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            Button(
+                onClick = {
+                    viewModel.addTask(title, description, selectedPriority)
+                    onNavigateBack() // Regresa a la lista
+                },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = title.isNotBlank() // El botón solo se activa si hay título
+            ) {
+                Text("Guardar Tarea")
             }
         }
     }
